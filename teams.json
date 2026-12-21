@@ -1,0 +1,16 @@
+{
+"teams": [
+    {
+        "id" : 0,
+        "trainer" : "Player A",
+        "fighter_1" : "Rice Ninja",
+        "fighter_2" : "Dinuguanggal"
+    },
+    {
+        "id" : 1,
+        "trainer" : "Player B",
+        "fighter_1" : "Truffe Au Chocolat",
+        "fighter_2" : "Soup Dumpling"
+    }
+]
+}

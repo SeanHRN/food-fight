@@ -428,6 +428,18 @@ def select_next_fighter(team, team_key, longest_name_length):
         except (IndexError, ValueError):
             print("Fighter selection is not valid.")
 
+def build_team(teams, roster, selected_team_number):
+    built_team = []
+    for fighter in teams[selected_team_number]:
+        for id, info in roster.items():
+            if info.get("name") == fighter:
+                built_team.append(roster[id].copy())
+    for slot, f in enumerate(built_team):
+        f["team_slot"] = slot
+        f["team"] = built_team
+    return built_team
+
+
 ### Start of the part that runs. ###
 
 BATTLE_CAN_HAPPEN = False
@@ -469,14 +481,29 @@ if os.path.isfile("fighters.json"):
             fighter_temp["koed"] = False
             fighter_temp["used_entry_ability"] = False
             determine_stats(fighter_temp)
+
+            if not fighter_temp["ability"] in abilities.abilities_dict:
+                fighter_temp["ability"] = "undefined ability"
+
+
             # Start the moves with the pp from the moves dict.
-            # If the move is undefined, give it 10 pp.
             for pp, mv in zip(["pp_0", "pp_1", "pp_2", "pp_3"], \
                               ["move_0", "move_1", "move_2", "move_3"]):
+
+                # If the move is undefined, use "undefined move".
+                try:
+                    fighter_temp[mv] = specific_moves.moves_dict[fighter_temp[mv]]["name"]
+                except KeyError:
+                    fighter_temp[mv] = "undefined move"
+                    print("given default of undefined move")
+
+                # If the pp is undefined, give it 10 pp.
                 try:
                     fighter_temp[pp] = specific_moves.moves_dict[fighter_temp[mv]]["pp"]
+                    print(specific_moves.moves_dict[fighter_temp[mv]]["pp"])
                 except KeyError:
                     fighter_temp[pp] = 10
+                    print("given default pp of 10")
 
             fighter_temp["moves"] = \
                 [fighter_temp["move_0"],fighter_temp["move_1"],\
@@ -491,19 +518,42 @@ if os.path.isfile("fighters.json"):
 
 if BATTLE_CAN_HAPPEN:
 
-    team_a = [roster[1].copy(), roster[2].copy(), roster[3].copy()]
-    #team_a = [roster[1].copy(), roster[2].copy()]
+    teams = {}
+    team_a = []
+    team_b = []
 
-    for slot,f in enumerate(team_a):
-        f["team_slot"] = slot
-        f["team"] = team_a
+    team_select_a = 0
+    team_select_b = 1
 
-    team_b = [roster[4].copy(), roster[5].copy(), roster[6].copy()]
-    #team_b = [roster[4].copy()]
+    # New: Loading teams from JSON
+    if os.path.isfile("teams.json"):
+        with open("teams.json", "r", encoding="UTF-8") as team_file:
+            team_data = json.load(team_file)
 
-    for slot,f in enumerate(team_b):
-        f["team_slot"] = slot
-        f["team"] = team_b
+
+            # make a list with the available team members
+            for team in team_data["teams"]:
+                members = [member for key, member in team.items() if key.startswith("fighter_")]
+                teams[team["id"]] = members
+
+            team_a = build_team(teams, roster, team_select_a)
+            team_b = build_team(teams, roster, team_select_b)
+
+            print("Food Fight!")
+            print("============")
+            print("TEAM A:")
+            for fighter in team_a:
+                print(fighter["name"])
+            print()
+            print("TEAM B:")
+            for fighter in team_b:
+                print(fighter["name"])
+            print("============")
+
+
+    # debugging zone
+    #sys.exit()
+    ####
 
     select_a = 99999
     select_b = 99999
@@ -540,7 +590,7 @@ if BATTLE_CAN_HAPPEN:
                 if f["koed"] is False:
                     next_fighter["team_a"] = index
 
-        print("Fight: <<< " + \
+        print("<<< " + \
               team_a[next_fighter["team_a"]]["name"] + " vs " + team_b[next_fighter["team_b"]]["name"] + " >>>")
         check_print_hp(team_a[next_fighter["team_a"]], team_b[next_fighter["team_b"]])
         battle_output = do_battle(team_a[next_fighter["team_a"]], team_b[next_fighter["team_b"]], 0)

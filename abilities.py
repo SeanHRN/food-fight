@@ -8,13 +8,13 @@ import specific_moves
 import moves
 import json
 
-if os.path.isfile("fighters.json"):
-    with open("fighters.json", "r", encoding="UTF-8") as fighter_file:
-        fighter_data = json.load(fighter_file)
-        for fighter in fighter_data["fighters"]:
-            fighter_temp = {}
-            for key, value in fighter.items():
-                fighter_temp[key] = value
+#if os.path.isfile("fighters.json"):
+#    with open("fighters.json", "r", encoding="UTF-8") as fighter_file:
+#        fighter_data = json.load(fighter_file)
+#        for fighter in fighter_data["fighters"]:
+#            fighter_temp = {}
+#            for key, value in fighter.items():
+#                fighter_temp[key] = value
 
 
  # ability_category_set: List of Sets
@@ -25,7 +25,8 @@ if os.path.isfile("fighters.json"):
  # 4: Whatever Skill Link is - variable hit modifier?
  # 6: Activated upon summon
  # 7: Counter Abilities
-ability_category_set = [set() for _ in range(8)]
+ # 8: Undefined
+ability_category_set = [set() for _ in range(9)]
 abilities_dict = {}
 if os.path.isfile("abilities.json"):
     with open("abilities.json", "r", encoding="UTF-8") as ability_file:
@@ -150,3 +151,6 @@ def check_bulletproof(user, move, target, damage):
         print(target["name"] + " is protected by Bulletproof!")
         return 0
     return damage
+
+def check_undefined():
+    return 0

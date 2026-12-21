@@ -83,8 +83,14 @@
     {
         "name" : "galvanize",
         "category" : 2,
-        "effect_function" : "check_aerilate",
+        "effect_function" : "check_galvanize",
         "description" : "The user's normal type moves become electric type and get a power boost."
+    },
+    {
+        "name" : "undefined ability",
+        "category" : 8,
+        "effect_function" : "check_undefined",
+        "description" : "Not a defined ability."
     }
     ]
 }

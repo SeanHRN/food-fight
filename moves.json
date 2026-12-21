@@ -455,7 +455,20 @@
         "category" : "alterate",
         "effect_function" : "move_recall",
         "priority" : 12
+    },
+    {
+        "name"     : "undefined move",
+        "type"     : "normal",
+        "category" : "physical",
+        "pp"       : 16,
+        "power"    : 0,
+        "accuracy" : 0,
+        "priority" : 4,
+        "instances" : 1,
+        "attr_makes_contact" : false,
+        "description" : "This move is undefined",
+        "attr_bypass_protect" : false
+        
     }
-
 ]
 }
