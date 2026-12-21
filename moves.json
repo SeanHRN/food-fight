@@ -352,6 +352,21 @@
         "attr_bypass_protect" : false
     },
     {
+        "name" : "facade",
+        "type" : "normal",
+        "category" : "physical",
+        "pp" : 32,
+        "power" : 70,
+        "accuracy" : 100,
+        "priority" : 0,
+        "instances" : 1,
+        "effect_function" : "move_facade",
+        "attr_makes_contact" : true,
+        "description" : "This move’s power is doubled if the user is poisoned, burned, or paralyzed.",
+        "attr_bypass_protect" : false
+
+    },
+    {
         "name" : "hydro pump",
         "type"     : "water",
         "category" : "special",
@@ -465,6 +480,7 @@
         "accuracy" : 0,
         "priority" : 4,
         "instances" : 1,
+        "effect_function" : "none",
         "attr_makes_contact" : false,
         "description" : "This move is undefined",
         "attr_bypass_protect" : false

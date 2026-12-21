@@ -385,7 +385,6 @@ def reset_stat_changes(fr):
         fr[s] = 0
 
 def reset_changes_for_recall(fr):
-    #print("jojo called")
     reset_stat_changes(fr)
     for s in [
         "used_entry_ability",
@@ -495,15 +494,12 @@ if os.path.isfile("fighters.json"):
                     fighter_temp[mv] = specific_moves.moves_dict[fighter_temp[mv]]["name"]
                 except KeyError:
                     fighter_temp[mv] = "undefined move"
-                    print("given default of undefined move")
 
                 # If the pp is undefined, give it 10 pp.
                 try:
                     fighter_temp[pp] = specific_moves.moves_dict[fighter_temp[mv]]["pp"]
-                    print(specific_moves.moves_dict[fighter_temp[mv]]["pp"])
                 except KeyError:
                     fighter_temp[pp] = 10
-                    print("given default pp of 10")
 
             fighter_temp["moves"] = \
                 [fighter_temp["move_0"],fighter_temp["move_1"],\

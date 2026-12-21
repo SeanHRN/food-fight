@@ -140,7 +140,7 @@ def change_volatile_status_effect(target, status):
 def move_acid_spray(user, target):
     if check_accuracy(moves_dict["acid spray"]["accuracy"]):
         if target["ability"] == "bulletproof":
-            print_ability_protect(target)
+            #print_ability_protect(target) #TODO
             return [3,0,0]
         change_stats(target, ["spec_def"], [-2])
         return [2,0,0]
@@ -218,6 +218,14 @@ def move_ice_punch(user, target):
 def move_lunge(user, target):
     if check_accuracy(moves_dict["lunge"]["accuracy"]):
         change_stats(target, ["phy_att"], [-1])
+        return [2,0,0]
+    return [1,0,0]
+
+def move_facade(user, target):
+    if check_accuracy(moves_dict["facade"]["accuracy"]):
+        if user["status"] in ["poison", "burn", "paralyze"]:
+            print("Facade damage doubled!")
+            return [2,2,1]
         return [2,0,0]
     return [1,0,0]
 
@@ -335,6 +343,7 @@ def move_protect(user, target):
         user["state_protect"] = True
     else:
         user["state_protect"] = False
+
 
 def move_will_o_wisp(user, target):
     if check_accuracy(moves_dict["will-o-wisp"]["accuracy"]) and check_can_be_burned(user, target):
