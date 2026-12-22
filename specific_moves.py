@@ -140,7 +140,7 @@ def change_volatile_status_effect(target, status):
 def move_acid_spray(user, target):
     if check_accuracy(moves_dict["acid spray"]["accuracy"]):
         if target["ability"] == "bulletproof":
-            #print_ability_protect(target) #TODO
+            print_ability_protect(user, target)
             return [3,0,0]
         change_stats(target, ["spec_def"], [-2])
         return [2,0,0]
@@ -241,7 +241,8 @@ def move_scald(user, target):
 def move_sludge_bomb(user, target):
     if check_accuracy(moves_dict["sludge bomb"]["accuracy"]):
         if random.random() < 0.3:
-            change_volatile_status_effect(target, "poison")
+            if check_can_be_poisoned(user, target) == 0:
+                change_volatile_status_effect(target, "poison")
         return [2,0,0]
     return [1,0,0]
 
@@ -252,21 +253,11 @@ def move_shadow_ball(user, target):
         return [2,0,0]
     return [1,0,0]
 
-def move_sucker_punch(user, target):
-    if check_accuracy(moves_dict["sucker punch"]["accuracy"]):
-        try:
-            if moves_dict[target["queued_move"]]["category"] != "status":
-                return [2,0,0]
-            return [0,0,0]
-        except KeyError: # In case the opponent recalls.
-            return [0, 0, 0]
-
 def move_scrape(user, target):
     if check_accuracy(moves_dict["scrape()"]["accuracy"]):
         poison_reason = check_can_be_poisoned(user, target)
         if poison_reason == 0:
-            target["status"] = "poison"
-            print_status_effect(target,"poison", False)
+            change_volatile_status_effect(target, "poison")
         elif poison_reason == 3:
             print_status_effect(target,"poison", True)
         if poison_reason in [0,3]:
@@ -275,6 +266,25 @@ def move_scrape(user, target):
             return[0,0,0]
         return[3,0,0]
     return [1,0,0]
+
+def move_stiletto_sting(user, target):
+    if check_accuracy(moves_dict["stiletto sting"]["accuracy"]):
+        if check_can_be_poisoned(user, target) == 0:
+            target["status"] = "poison"
+            target["badly_poison_level"] = 1
+            print_status_effect(target, "badly poison", False)
+        return[2,0,0]
+    return [1,0,0]
+
+
+def move_sucker_punch(user, target):
+    if check_accuracy(moves_dict["sucker punch"]["accuracy"]):
+        try:
+            if moves_dict[target["queued_move"]]["category"] != "status":
+                return [2,0,0]
+            return [0,0,0]
+        except KeyError: # In case the opponent recalls.
+            return [0, 0, 0]
 
 def move_toxic(user, target):
     '''

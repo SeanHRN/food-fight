@@ -101,10 +101,16 @@ def check_galvanize(user, move):
         return 0.20, "electric"
     return 0, "none"
 
+def check_sharpness(user, move):
+    if specific_moves.moves_dict[move].get("attr_slices"):
+        print(user["name"] + "'s " + move.title() + " is boosted by Sharpness!")
+        return 0.5
+    return 0
+
 def check_technician(user, move):
     if specific_moves.moves_dict[move]["power"] <= 60:
         print(user["name"] + "'s " + move.title() + " is boosted by Technician!")
-        return .5
+        return 0.5
     return 0
 
 def check_moxie(user, move, target):

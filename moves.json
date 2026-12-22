@@ -96,7 +96,8 @@
         "effect_function" : "none",
         "attr_makes_contact" : true,
         "description" : "The user handles a sharp leaf like a sword and cuts the target to inflict damage. This move has a heightened chance of landing a critical hit.",
-        "attr_bypass_protect" : false
+        "attr_bypass_protect" : false,
+        "attr_slices" : true
     },
     {
         "name"     : "later gator",
@@ -436,6 +437,20 @@
         "description" : "The user punches and kicks the opponent at blistering speed. It works only once when the user is in battle.",
         "attr_bypass_protect" : false,
         "attr_sound" : true
+    },
+    {
+        "name" : "stiletto sting",
+        "type" : "poison",
+        "category" : "physical",
+        "pp" : 8,
+        "power" : 60,
+        "accuracy" : 100,
+        "priority" : 1,
+        "instances" : 1,
+        "effect_function" : "move_stiletto_sting",
+        "attr_makes_contact" : true,
+        "attr_bypass_protect" : false,
+        "attr_slices" : true
     },
     {
         "name"     : "u-turn",

@@ -39,6 +39,12 @@
         "description" : "Boosts physical attack whenever the user knocks out an opponent."
     },
     {
+        "name" : "sharpness",
+        "category" : 1,
+        "effect_function" : "check_sharpness",
+        "description" : "Powers up slicing moves."
+    },
+    {
         "name" : "sturdy",
         "category" : 3,
         "effect_function" : "check_sturdy",
