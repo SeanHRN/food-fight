@@ -333,6 +333,7 @@ def calculate_interaction(move, user, target):
     for t in target["types"]:
         type_multiplier *= float(types_dict[type_to_use][t])
     damage *= type_multiplier
+    damage = int(damage)
 
     # Ability Check Category 3: Defense abilities
     damage = ability_check_category_3(user, move, target, damage)
@@ -352,18 +353,22 @@ def calculate_interaction(move, user, target):
     target["curr_hp"] -= int(damage)
     target["curr_hp"] = max(0, target["curr_hp"])
 
+    print("\n" + str(damage) + " damage to " + target["name"] + "!")
+
     # Thaw Check
     if type_to_use == "fire" and target["status"] == "freeze":
         target["status"] = "none"
         print(target["name"] + " thawed out!")
 
     match type_multiplier:
-        case 2.0 | 4.0:
-            print("It's super effective!")
+        case 4.0:
+            print("It's extremely effective!\n")
+        case 2.0:
+            print("It's super effective!\n")
         case 0.5:
-            print("It's not very effective...")
+            print("It's not very effective...\n")
         case 0:
-            print("It had no effect!")
+            print("It had no effect!\n")
 
     if move in u_turn_set:
         return do_u_turn_effect(user) # U-turn fighter selection as an int

@@ -9,8 +9,9 @@
     {
         "id" : 1,
         "trainer" : "Player B",
-        "fighter_1" : "LaabGai",
-        "fighter_2" : "Soup Dumpling"
+        "fighter_1": "Truffe Au Chocolat",
+        "fighter_2" : "LaabGai",
+        "fighter_3" : "Soup Dumpling"
     }
 ]
 }

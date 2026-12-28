@@ -84,8 +84,10 @@ def do_turn(user, move, target):
 
 def check_print_hp(fighter_a, fighter_b):
     l = [fighter_a, fighter_b]
+    longest_name_hp = max([fighter_a["name"], fighter_b["name"]], key=len)
     for f in l:
-        print("   " + f["name"] + " HP: " + str(f["curr_hp"]))
+        padding = " " * (len(longest_name_hp) - len(f["name"]))
+        print("   " + f["name"] + padding + "   HP: " + str(f["curr_hp"]))
 
 def check_print_status(fighter_a, fighter_b):
     l = [fighter_a, fighter_b]
@@ -287,10 +289,10 @@ def do_battle(fighter_a, fighter_b, suspend_code, swap_list):
             elif suspend_code == 2:
                 if fighter_a["queued_move"] == "recall":
                     return "recall", 1, swap_list, True
-                do_turn(fighter_a, fighter_a["queued_move"], fighter_b) #jojo
+                do_turn(fighter_a, fighter_a["queued_move"], fighter_b)
 
             #suspend_code = 0
-            print("Doing normal return completion.")
+            #print("Doing normal return completion.")
             return "completion after suspend", 0, [0], True
 
 
