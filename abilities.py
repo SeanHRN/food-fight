@@ -102,7 +102,8 @@ def check_galvanize(user, move):
 
 def check_sharpness(user, move):
     if moves.moves_dict[move].get("attr_slices"):
-        print(user["name"] + "'s " + move.title() + " is boosted by Sharpness!")
+        if "damage only" not in move.title().lower():
+            print(user["name"] + "'s " + move.title() + " is boosted by Sharpness!")
         return 0.5
     return 0
 

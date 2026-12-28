@@ -7,7 +7,6 @@ import sys
 import csv
 import json
 import moves
-import specific_moves
 import abilities
 import re
 
