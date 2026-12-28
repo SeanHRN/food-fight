@@ -1,4 +1,5 @@
 import math
+import numbers
 import itertools
 import os.path
 import random
@@ -9,7 +10,7 @@ import moves
 import specific_moves
 import abilities
 import re
-import numbers
+
 
 sys.path.append(os.getcwd())
 
@@ -56,18 +57,18 @@ def do_turn(user, move, target):
             return False, 10
     print(user["name"] + " used " + case_change(move) + "!\n")
 
-    if not move in specific_moves.moves_dict:
+    if not move in moves.moves_dict:
         print("\"" + move + "\"" + " was not found!")
         return False
 
-    if specific_moves.moves_dict[move]["category"] == "status":
+    if moves.moves_dict[move]["category"] == "status":
         moves.do_status_move(user, move, target)
 
     # Uses a loop so that multi-hit moves can work.
-    elif specific_moves.moves_dict[move]["category"] != "status":
+    elif moves.moves_dict[move]["category"] != "status":
         if moves.protect_check(user, move, target) is False:
             try:
-                curr_instances = specific_moves.moves_dict[move]["instances"]
+                curr_instances = moves.moves_dict[move]["instances"]
                 if not isinstance(curr_instances, numbers.Number):
                     if curr_instances == "variable_type_1":
                         curr_instances = check_multi_hit_variable_type_1(user)
@@ -184,12 +185,12 @@ def do_battle(fighter_a, fighter_b, suspend_code, swap_list):
                     longest_name_length = len(max(fi["moves"], key=len))
                     longest_type_length = 0
                     for m in fi["moves"]:
-                        new_type_len = len(specific_moves.moves_dict[m]["type"])
+                        new_type_len = len(moves.moves_dict[m]["type"])
                         longest_type_length = max(longest_type_length, new_type_len)
                     for num, m in enumerate(fi["moves"]):
                         pad0 = " " * (longest_name_length - len(m))
-                        pad1 = " " + (" " * (longest_type_length - len(specific_moves.moves_dict[m]["type"])))
-                        tv = (str(num), case_change(m), pad0, specific_moves.moves_dict[m]["type"].title(), pad1, str(fi["pps"][num]))
+                        pad1 = " " + (" " * (longest_type_length - len(moves.moves_dict[m]["type"])))
+                        tv = (str(num), case_change(m), pad0, moves.moves_dict[m]["type"].title(), pad1, str(fi["pps"][num]))
                         f_string_moves = f"{tv[0]}: {tv[1]} {tv[2]}-- {tv[3]}{tv[4]} -- PP: {tv[5]}"
                         print(f_string_moves)
 
@@ -216,13 +217,13 @@ def do_battle(fighter_a, fighter_b, suspend_code, swap_list):
                             selected_move = fi["moves"][int(selected_move)]
                     is_info_call = bool(re.search(r'[0-3][i,info,d,desc,description]', selected_move))
                     if is_info_call:
-                        print("\n" + specific_moves.moves_dict[fi["moves"][int(selected_move[0])]]["description"] + "\n")
+                        print("\n" + moves.moves_dict[fi["moves"][int(selected_move[0])]]["description"] + "\n")
                 fi["queued_move"] = selected_move
                 print("\n[   " + case_change(selected_move) + "   ]\n")
                 if selected_move != "protect": # Refresh Protect Counter
                     fi["count_protect"] = 0
                 try:
-                    pri = int(specific_moves.moves_dict[fi["queued_move"]]["priority"])
+                    pri = int(moves.moves_dict[fi["queued_move"]]["priority"])
                 except KeyError:
                     pri = 0
                 if index_f == 0:
@@ -521,13 +522,13 @@ if os.path.isfile("fighters.json"):
 
                 # If the move is undefined, use "undefined move".
                 try:
-                    fighter_temp[mv] = specific_moves.moves_dict[fighter_temp[mv]]["name"]
+                    fighter_temp[mv] = moves.moves_dict[fighter_temp[mv]]["name"]
                 except KeyError:
                     fighter_temp[mv] = "undefined move"
 
                 # If the pp is undefined, give it 10 pp.
                 try:
-                    fighter_temp[pp] = specific_moves.moves_dict[fighter_temp[mv]]["pp"]
+                    fighter_temp[pp] = moves.moves_dict[fighter_temp[mv]]["pp"]
                 except KeyError:
                     fighter_temp[pp] = 10
 

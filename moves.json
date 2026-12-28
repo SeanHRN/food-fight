@@ -461,6 +461,21 @@
         "instances" : 1,
         "effect_function" : "heal_move_bitter_black",
         "attr_makes_contact" : true,
+        "description" : "Attacks and heals 50% damage dealt.",
+        "attr_bypass_protect" : false,
+        "attr_slices" : true
+    },
+    {
+        "name" : "bitter black damage only",
+        "type" : "dark",
+        "category" : "physical",
+        "pp" : 16,
+        "power" : 90,
+        "accuracy" : 100,
+        "priority" : 0,
+        "instances" : 1,
+        "attr_makes_contact" : true,
+        "description" : "Copy of Bitter Black that doesn't call the healing portion",
         "attr_bypass_protect" : false,
         "attr_slices" : true
     },
@@ -475,6 +490,7 @@
         "instances" : 2,
         "effect_function" : "none",
         "attr_makes_contact" : true,
+        "description" : "Increased priority and hits twice.",
         "attr_bypass_protect" : true,
         "attr_slices" : true
     },
@@ -489,6 +505,7 @@
         "instances" : 1,
         "effect_function" : "move_stiletto_sting",
         "attr_makes_contact" : true,
+        "description" : "Increased priority and badly poisons.",
         "attr_bypass_protect" : false,
         "attr_slices" : true
     },
