@@ -75,7 +75,7 @@ def do_turn(user, move, target):
                 curr_instances = 1
 
             for _ in itertools.repeat(None, curr_instances):
-                move_output = moves.calculate_interaction(move, user, target)
+                move_output = moves.calculate_interaction(move, user, target, False)
                 if move in moves.u_turn_set and move_output in range(len(user["team"])):
                     return False, move_output
                 if check_round_middle(user, target):    # If someone is out of HP, return true. If not, keep going.
@@ -88,6 +88,7 @@ def check_print_hp(fighter_a, fighter_b):
     for f in l:
         padding = " " * (len(longest_name_hp) - len(f["name"]))
         print("   " + f["name"] + padding + "   HP: " + str(f["curr_hp"]))
+    print("\n")
 
 def check_print_status(fighter_a, fighter_b):
     l = [fighter_a, fighter_b]

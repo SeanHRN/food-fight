@@ -22,6 +22,148 @@ if os.path.isfile("moves.json"):
             moves_dict[move_temp["name"]] = move_temp
 
 ### Helper Functions ###
+
+'''
+TODO: Made this copy of the function work on this file.
+def calculate_interaction(move, user, target, for_move):
+
+    Inputs:
+        move
+        user
+        target
+        for_move (whether this specific call is for something a specific move does)
+
+    Return Values:
+        [0-5] : The user U-turned, and the number is the replacement picked.
+        10    : Normal output; no special instruction.
+        Other : Just the damage, when damage_only is True.
+        (I'm just keeping this additional copy the same for now.)
+    
+    type_to_use = moves_dict[move]["type"]
+    damage = 0
+    move_power = moves_dict[move]["power"]
+    # Irregular Effect
+    try:
+        move_function = moves_dict[move]["effect_function"]
+    except KeyError:
+        move_function = "none"
+
+    if move_function != "none":
+        curr_irregular_move_function = getattr(specific_moves, move_function)
+        result = curr_irregular_move_function(user, target)
+        # Tuple Code System
+        # [0]: 0: Failure, 1: Missed, 2: Success (Regular Interaction)
+        #      3: Success OR Failed via Ability Resolve (Halt calculate_interaction() Immediately)
+        #      4: U-Turn
+        # [1]: Irregular damage to apply
+        # [2]: 0: The return value is a damage addition. 1: The return value is a damage multiplier.
+        if result[0] == 0:
+            print("It failed!")
+            return 10
+        if result[0] == 1:
+            return 10
+        if result[0] == 2:
+            if result[2] == 0:
+                move_power += result[1]
+            elif result[2] == 1:
+                move_power *= result[1]
+        if result[0] == 3:
+            return 10
+        #else: # result[0] == 4:
+
+    # Ability Check Category 1: Offense abilities that start with the calculated move_power, such as Technician
+    move_power *= ability_check_category_1(user, move)
+
+    # Offense and Defense Stats
+    phy_attack_stat = user["phy_att"] * stage_multiplier_main_stats_dict[float(user["curr_stage_phy_att"])]
+    phy_def_stat = target["phy_def"] * stage_multiplier_main_stats_dict[float(target["curr_stage_phy_def"])]
+    spec_attack_stat = user["spec_att"] * stage_multiplier_main_stats_dict[float(user["curr_stage_spec_att"])]
+    spec_def_stat = target["spec_def"] * stage_multiplier_main_stats_dict[float(target["curr_stage_spec_def"])]
+
+    if specific_moves.moves_dict[move]["category"] == "physical":
+        attack_stat_to_use = phy_attack_stat
+        def_stat_to_use = phy_def_stat
+    else:
+        attack_stat_to_use = spec_attack_stat
+        def_stat_to_use = spec_def_stat
+
+    attack_stat_to_use, def_stat_to_use = \
+        unusual_damage_stat_to_use_check(user, move, phy_attack_stat, spec_attack_stat, phy_def_stat, spec_def_stat)
+
+    damage = (((user["level"] * 2) / 5) + 2) * move_power
+
+    damage *= (attack_stat_to_use/def_stat_to_use)
+    damage /= 50
+
+    # User Burned
+    if user["status"] == "burn" and specific_moves.moves_dict[move]["category"] == "physical":
+        damage *= 0.5
+        print("Damage reduced because " + user["name"] + " is burned!")
+
+
+    # Basic STAB, Ability STAB, and Ability STAB-like
+    stab = 1.0
+    stab_add, type_change = ability_check_category_2(user, move)
+    stab += stab_add
+    if type_change != "none":
+        type_to_use = type_change
+    if type_to_use in user["types"]:
+        stab += 0.5
+    damage *= stab
+    #print("Total STAB multiplier: " + str(stab)) # Debugging
+
+    # Type Effectiveness
+    type_multiplier = 1.0
+    for t in target["types"]:
+        type_multiplier *= float(types_dict[type_to_use][t])
+    damage *= type_multiplier
+    damage = int(damage)
+
+    # Ability Check Category 3: Defense abilities
+    damage = ability_check_category_3(user, move, target, damage)
+
+    if move in healing_attack_set:
+        try:
+            heal_function = specific_moves.moves_dict[move]["heal_effect_function"]
+            heal_function = getattr(specific_moves, heal_function)
+            heal_function(user, target, damage)
+        except KeyError:
+            print("Heal function not found for healing attack.")
+
+    # Ability Check Category 7: Counter abilities
+    ability_check_category_7(user, move, target, damage)
+
+    # Damage Subtraction
+    target["curr_hp"] -= int(damage)
+    target["curr_hp"] = max(0, target["curr_hp"])
+
+
+    # If this function call is being used for an effect of a move, return with the damage here.
+    if for_move:
+        return damage
+
+    print("\n" + str(damage) + " damage to " + target["name"] + "!")
+
+    # Thaw Check
+    if type_to_use == "fire" and target["status"] == "freeze":
+        target["status"] = "none"
+        print(target["name"] + " thawed out!")
+
+    match type_multiplier:
+        case 4.0:
+            print("It's extremely effective!\n")
+        case 2.0:
+            print("It's super effective!\n")
+        case 0.5:
+            print("It's not very effective...\n")
+        case 0:
+            print("It had no effect!\n")
+
+    if move in u_turn_set:
+        return do_u_turn_effect(user) # U-turn fighter selection as an int
+    return 10
+'''
+    
 def check_can_be_poisoned(user, target):
     # Returns int:  Reason
     #               0: Can be poisoned
@@ -374,7 +516,30 @@ def move_will_o_wisp(user, target):
     if check_accuracy(moves_dict["will-o-wisp"]["accuracy"]) and check_can_be_burned(user, target):
         target["status"] = "burn"
 
-def heal_move_drain_punch(user, target, damage):
+#TODO: Allow damage calculation from this file.
+def heal_move_bitter_black(user, target):
+    damage = calculate_interaction("bitter black", user, target, True)
+    heal_amount = int(damage * 0.5)
+    if damage == 1:
+        heal_amount = 1
+    try:
+        if user["held_item"] == "big root":
+            heal_amount = int(heal_amount * 1.3)
+    except KeyError:
+        pass
+
+    if user["curr_hp"] != user["hp"]:
+        if target["ability"] != "liquid ooze":
+            user["curr_hp"] = min(user["curr_hp"]+heal_amount, user["hp"])
+            print(user["name"] + "'s HP is now: " + str(user["curr_hp"]))
+            print("Healed by " + str(heal_amount) + " points.")
+        else:
+            user["curr_hp"] = max(user["curr_hp"]-heal_amount, 0)
+            print(target["name"] + "'s Liquid Ooze made " + user["name"] + " lose " + str(heal_amount) + " points!")
+
+
+def heal_move_drain_punch(user, target):
+    damage = calculate_interaction("drain punch", user, target, True)
     heal_amount = int(damage * 0.5)
     if damage == 1:
         heal_amount = 1

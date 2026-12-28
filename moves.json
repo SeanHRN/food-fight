@@ -451,6 +451,34 @@
         "attr_sound" : true
     },
     {
+        "name" : "bitter black",
+        "type" : "dark",
+        "category" : "physical",
+        "pp" : 16,
+        "power" : 90,
+        "accuracy" : 100,
+        "priority" : 0,
+        "instances" : 1,
+        "effect_function" : "heal_move_bitter_black",
+        "attr_makes_contact" : true,
+        "attr_bypass_protect" : false,
+        "attr_slices" : true
+    },
+    {
+        "name" : "double cross",
+        "type" : "dark",
+        "category" : "physical",
+        "pp" : 20,
+        "power" : 30,
+        "accuracy" : 100,
+        "priority" : 1,
+        "instances" : 2,
+        "effect_function" : "none",
+        "attr_makes_contact" : true,
+        "attr_bypass_protect" : true,
+        "attr_slices" : true
+    },
+    {
         "name" : "stiletto sting",
         "type" : "poison",
         "category" : "physical",

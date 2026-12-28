@@ -243,17 +243,20 @@ def unusual_damage_stat_to_use_check(user, move, phy_a, spec_a, phy_d, spec_d):
     else:
         return spec_a, spec_d
 
-def calculate_interaction(move, user, target):
+def calculate_interaction(move, user, target, for_move):
     '''
     Inputs:
         move
         user
         target
+        for_move (whether this specific call is for something a specific move does)
 
     Return Values:
         [0-5] : The user U-turned, and the number is the replacement picked.
         10    : Normal output; no special instruction.
         Other : Just the damage, when damage_only is True.
+        (I've made a copy of this function for specific_moves.py, and I'm just
+        keeping the two the same for now.)
     '''
     type_to_use = specific_moves.moves_dict[move]["type"]
     damage = 0
@@ -352,6 +355,11 @@ def calculate_interaction(move, user, target):
     # Damage Subtraction
     target["curr_hp"] -= int(damage)
     target["curr_hp"] = max(0, target["curr_hp"])
+
+
+    # If this function call is being used for an effect of a move, return with the damage here.
+    if for_move:
+        return damage
 
     print("\n" + str(damage) + " damage to " + target["name"] + "!")
 
