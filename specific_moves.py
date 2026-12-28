@@ -5,6 +5,7 @@ import sys
 import csv
 import itertools
 import json
+import math
 
 major_status_set = {"burn", "sleep", "paralyze", "poison", "freeze"}
 minor_status_set = {"confuse", "infatuate"}
@@ -27,8 +28,11 @@ def check_can_be_poisoned(user, target):
     #               1: Can't be poisoned due to type / no corrosion
     #               2: Can't be poisoned because the target already has a non-poison status
     #               3: Can't be poisoned because the target is already poisoned.
+    #               4: Can't be poisoned because the target is substituted.
     if "poison" in target["types"] or "steel" in target["types"] and user["ability"] != "corrosion":
         return 1
+    if target["substituted"] is True:
+        return 4
     match target["status"]:
         case "poison":
             return 3
@@ -48,7 +52,8 @@ def check_can_be_burned(user, target):
 def check_can_be_frozen(user, target):
     #if battle.curr_weather == "harsh sunlight":
     #    return False
-    if target["ability"] in ["magma armor", "comatose", "purifying salt"]:
+    if target["ability"] in ["magma armor", "comatose", "purifying salt"]\
+        or target["substituted"] is True:
         return False
     if target["status"] == "none" and "ice" not in target["types"]:
         return True
@@ -159,6 +164,9 @@ def move_analyzed_impale(user, target):
         return [2,1,1]
     return [1,0,0]
 
+def move_baton_pass(user, target):
+    return [4,0,0]
+
 def move_chilling_water(user, target):
     if check_accuracy(moves_dict["chilling water"]["accuracy"]):
         change_stats(target, ["phy_att"], [-1])
@@ -177,9 +185,9 @@ def move_drum_solo(user, target):
     TODO: The fighter switch system will need to be able to refresh this.
     '''
     if check_accuracy(moves_dict["drum solo"]["accuracy"]):
-        if "drum_soloed" in user and user["drum_soloed"] is True:
+        if "used_drum_solo" in user and user["used_drum_solo"] is True:
                 return [0,0,0]
-        user["drum_soloed"] = True
+        user["used_drum_solo"] = True
         return [2,0,0]
     return [1,0,0]
 
@@ -276,6 +284,15 @@ def move_stiletto_sting(user, target):
         return[2,0,0]
     return [1,0,0]
 
+def move_substitute(user, target):
+    sub_hp = math.floor(user["hp"] * .25)
+    if user["curr_hp"] <= sub_hp:
+        print("Substitute failed! Not enough HP!")
+    else:
+        if user["substituted"] is False:
+            user["substituted"] = True
+            user["substitute_hp"] = sub_hp
+
 
 def move_sucker_punch(user, target):
     if check_accuracy(moves_dict["sucker punch"]["accuracy"]):
@@ -307,8 +324,6 @@ def move_u_turn(user, target):
     if check_accuracy(moves_dict["u-turn"]["accuracy"]):
         return [4,0,0]
     return [1,0,0]
-
-
 
 
 

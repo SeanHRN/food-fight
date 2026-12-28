@@ -24,9 +24,11 @@ stage_multiplier_main_stats_dict = {
 
 dinu_moves_set = {"scrape()", "analyzed_impale()"}
 
-u_turn_set = {"u-turn", "later gator", "volt switch", "flip turn"}
+u_turn_set = {"u-turn", "later gator", "volt switch", "flip turn", "baton pass"}
 
 healing_attack_set = {"drain punch"}
+
+single_use_move_bool_set = {"used_drum_solo"}
 
 damage_multiplier_poison = 1/8
 damage_multiplier_badly_poison = 1/16
@@ -92,10 +94,12 @@ def recall(ft, cancel_allowed):
     while selected_teammate not in usable_range:
         for ic in usable_range:
             print(str(ic) + ": " + ft["team"][ic]["name"])
-        selected_teammate = int(input("Which character?\n"))
-        # Experimental for Drum Solo -> Hard Code Section
-        if "drum_soloed" in ft:
-            ft["drum_soloed"] = False
+        while True:
+            try:
+                selected_teammate = int(input("Which character?\n"))
+                break
+            except ValueError:
+                print("Selection must be a fighter number.")
     return selected_teammate
 
 def do_u_turn_effect(user):
