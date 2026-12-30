@@ -149,7 +149,7 @@ def change_stats(target, stats, levels):
     capped_levels = []
     differences = []
     for s, l in zip(stats, levels):
-        current_stage = target["curr_stage_" + s]
+        current_stage = target["stage_" + s]
         proposed_change = current_stage + l
         final_change = proposed_change
         difference = final_change - current_stage
@@ -293,8 +293,8 @@ def unusual_damage_stat_to_use_check(user, move, phy_a, spec_a, phy_d, spec_d):
     if move.lower() in ["psyshock", "psystrike", "secret sword"]:
         return spec_a, phy_d
     if move.lower() == "shell side arm":
-        forecast_phy_att = stage_multiplier_main_stats_dict[user["curr_stage_phy_att"]] * user["phy_att"]
-        forecast_spec_att = stage_multiplier_main_stats_dict[user["curr_stage_spec_att"]] * user["spec_att"]
+        forecast_phy_att = stage_multiplier_main_stats_dict[user["stage_phy_att"]] * user["phy_att"]
+        forecast_spec_att = stage_multiplier_main_stats_dict[user["stage_spec_att"]] * user["spec_att"]
 
         if (forecast_phy_att/phy_d) > (forecast_spec_att/spec_d):
             return phy_a, phy_d
@@ -512,7 +512,7 @@ def move_belly_drum(user, target):
     print(user["name"] + "'s HP went down!")
     user["curr_hp"] *= 0.5
     user["curr_hp"] = int(user["curr_hp"])
-    user["curr_stage_phy_att"] = 6
+    user["stage_phy_att"] = 6
     print(user["name"] + "'s Physical Attack maxed out!")
 
 def move_dragon_dance(user, target):
@@ -619,10 +619,10 @@ def calculate_interaction(move, user, target, for_move):
     move_power *= ability_check_category_1(user, move)
 
     # Offense and Defense Stats
-    phy_attack_stat = user["phy_att"] * stage_multiplier_main_stats_dict[float(user["curr_stage_phy_att"])]
-    phy_def_stat = target["phy_def"] * stage_multiplier_main_stats_dict[float(target["curr_stage_phy_def"])]
-    spec_attack_stat = user["spec_att"] * stage_multiplier_main_stats_dict[float(user["curr_stage_spec_att"])]
-    spec_def_stat = target["spec_def"] * stage_multiplier_main_stats_dict[float(target["curr_stage_spec_def"])]
+    phy_attack_stat = user["phy_att"] * stage_multiplier_main_stats_dict[float(user["stage_phy_att"])]
+    phy_def_stat = target["phy_def"] * stage_multiplier_main_stats_dict[float(target["stage_phy_def"])]
+    spec_attack_stat = user["spec_att"] * stage_multiplier_main_stats_dict[float(user["stage_spec_att"])]
+    spec_def_stat = target["spec_def"] * stage_multiplier_main_stats_dict[float(target["stage_spec_def"])]
 
     if moves_dict[move]["category"] == "physical":
         attack_stat_to_use = phy_attack_stat

@@ -36,6 +36,10 @@ def check_multi_hit_variable_type_1(user):
         return 3
     return 2
 
+def check_entry_hazards(team):
+    if team["entry_hazard_spikes"] > 0:
+        print("Hurt by Spikes")
+
 def do_turn(user, move, target):
     # By using check_round_middle,
     # returns False: Target is not out of HP
@@ -156,11 +160,6 @@ def do_battle(fighter_a, fighter_b, suspend_code, swap_list):
     # Check the conditions of the completion of the battle to break ties.
 
     # EXPERIMENTAL: Abilities on summon
-    #print("a entry ability: " + str(fighter_a["used_entry_ability"]))
-    #print("b entry ability: " + str(fighter_b["used_entry_ability"]))
-    #print("start of do_battle")
-    #print("suspend_code: " + str(suspend_code))
-    #print("/1/1/1")
     moves.ability_check_category_6(fighter_a, fighter_b)
     moves.ability_check_category_6(fighter_b, fighter_a)
     recall_next_f = [-1, -1]
@@ -236,8 +235,8 @@ def do_battle(fighter_a, fighter_b, suspend_code, swap_list):
             if turn_priority["a"] < turn_priority["b"]:
                 goes_first = 'b'
             if turn_priority["a"] == turn_priority["b"]:
-                speed_mult_a = moves.stage_multiplier_main_stats_dict[fighter_a["curr_stage_speed"]]
-                speed_mult_b = moves.stage_multiplier_main_stats_dict[fighter_b["curr_stage_speed"]]
+                speed_mult_a = moves.stage_multiplier_main_stats_dict[fighter_a["stage_speed"]]
+                speed_mult_b = moves.stage_multiplier_main_stats_dict[fighter_b["stage_speed"]]
                 if fighter_a["speed"] * speed_mult_a < fighter_b["speed"] * speed_mult_b:
                     goes_first = 'b'
                 elif fighter_a["speed"] == fighter_b["speed"]:
@@ -369,45 +368,62 @@ def determine_stats(f):
 
 def reset_stat_changes(fr):
     for s in [
-        "curr_stage_phy_att",
-        "curr_stage_phy_def",
-        "curr_stage_spec_att",
-        "curr_stage_spec_def",
-        "curr_stage_speed",
-        "curr_stage_accuracy",
-        "curr_stage_evasion"
+        "stage_phy_att",
+        "stage_phy_def",
+        "stage_spec_att",
+        "stage_spec_def",
+        "stage_speed",
+        "stage_accuracy",
+        "stage_evasion"
     ]:
         fr[s] = 0
 
-def store_stat_changes(fr):
+def store_stat_changes_OLD(fr):
     '''
-    Returns list of stat changes and substitute status
+    Returns dictionary of stat changes and substitute status
     '''
-    changes = []
+    changes = {}
     for s in [
-        "curr_stage_phy_att",
-        "curr_stage_phy_def",
-        "curr_stage_spec_att",
-        "curr_stage_spec_def",
-        "curr_stage_speed",
-        "curr_stage_accuracy",
-        "curr_stage_evasion"
+        "stage_phy_att",
+        "stage_phy_def",
+        "stage_spec_att",
+        "stage_spec_def",
+        "stage_speed",
+        "stage_accuracy",
+        "stage_evasion"
     ]:
-        changes.append(s)
-        changes.append(fr["substituted"])
-        changes.append(fr["substitute_hp"])
+        changes[s] = fr[s]
+        changes["substituted"] = fr["substituted"]
+        changes["substituted"] = fr["substitute_hp"]
     return changes
 
-def apply_baton_pass(fr, b):
-    fr["curr_stage_phy_att"] = b[0]
-    fr["curr_stage_phy_def"] = b[1]
-    fr["curr_stage_spec_att"] = b[2]
-    fr["curr_stage_spec_def"] = b[3]
-    fr["curr_stage_speed"] = b[4]
-    fr["curr_stage_accuracy"] = b[5]
-    fr["curr_stage_evasion"] = b[6]
+def apply_baton_pass_OLD(fr, b):
+    fr["stage_phy_att"] = b[0]
+    fr["stage_phy_def"] = b[1]
+    fr["stage_spec_att"] = b[2]
+    fr["stage_spec_def"] = b[3]
+    fr["stage_speed"] = b[4]
+    fr["stage_accuracy"] = b[5]
+    fr["stage_evasion"] = b[6]
     fr["substituted"] = b[7]
     fr["substitute_hp"] = b[8]
+
+def pass_the_baton(prev_fighter, curr_fighter):
+    for s in [
+        "stage_phy_att",
+        "stage_phy_def",
+        "stage_spec_att",
+        "stage_spec_def",
+        "stage_speed",
+        "stage_accuracy",
+        "stage_evasion",
+        "substituted",
+        "substitute_hp",
+        "sure_hit"
+    ]:
+        curr_fighter[s] = prev_fighter[s]
+    return curr_fighter
+
 
 def reset_changes_for_recall(fr):
     reset_stat_changes(fr)
@@ -468,52 +484,33 @@ def build_team(teams, roster, selected_team_number, name):
 
 ### Start of the part that runs. ###
 
-BATTLE_CAN_HAPPEN = False
-roster = {}
+BATTLE_CAN_HAPPEN  = False
+roster             = {}
+default_conditions = {}
+
+# For default values not declared in the character JSON
+# Stat stages set to 0, no substitute, etc.
+if os.path.isfile("default_conditions.json"):
+    with open("default_conditions.json", "r", encoding="UTF-8") as default_conditions_file:
+        default_conditions_data = json.load(default_conditions_file)
+        for cond, cval in default_conditions_data.items():
+            default_conditions[cond] = cval
 
 if os.path.isfile("fighters.json"):
     with open("fighters.json", "r", encoding="UTF-8") as fighter_file:
         fighter_data = json.load(fighter_file)
         for fighter in fighter_data["fighters"]:
-
             fighter_temp = {}
+            for key, value in default_conditions.items():
+                fighter_temp[key] = value
             for key, value in fighter.items():
                 fighter_temp[key] = value
-            # For values not declared in the character JSON
-            fighter_temp["curr_stage_phy_att"] = 0
-            fighter_temp["curr_stage_phy_def"] = 0
-            fighter_temp["curr_stage_spec_att"] = 0
-            fighter_temp["curr_stage_spec_def"] = 0
-            fighter_temp["curr_stage_speed"] = 0
-            fighter_temp["curr_stage_accuracy"] = 0
-            fighter_temp["curr_stage_evasion"] = 0
-            fighter_temp["state_protect"] = False
-            fighter_temp["state_ability_activated"] = False
-            fighter_temp["status"] = "none"
-            fighter_temp["badly_poisoned_level"] = 0
-            fighter_temp["badly_poisoned"] = False
-            fighter_temp["confused"] = False
-            fighter_temp["infatuated"] = False
-            fighter_temp["queued_move"] = "blank"
-            fighter_temp["previous_move"] = "blank"
-            fighter_temp["substituted"] = False
-            fighter_temp["substitute_hp"] = 0
-            fighter_temp["count_protect"] = 0
-            fighter_temp["hp"] = 0
-            fighter_temp["phy_att"] = 0
-            fighter_temp["phy_def"] = 0
-            fighter_temp["spec_att"] = 0
-            fighter_temp["spec_def"] = 0
-            fighter_temp["speed"] = 0
-            fighter_temp["koed"] = False
-            fighter_temp["used_entry_ability"] = False
             for m in moves.single_use_move_bool_set:
                 fighter_temp[m] = False
             determine_stats(fighter_temp)
 
             if not fighter_temp["ability"] in abilities.abilities_dict:
                 fighter_temp["ability"] = "undefined ability"
-
 
             # Start the moves with the pp from the moves dict.
             for pp, mv in zip(["pp_0", "pp_1", "pp_2", "pp_3"], \
@@ -566,6 +563,12 @@ if BATTLE_CAN_HAPPEN:
             team_a["name"] = "team_a"
             team_b["team"] = build_team(teams, roster, team_select_b, "team_b")
             team_b["name"] = "team_b"
+
+            for t in [team_a, team_b]:
+                t["entry_hazard_spikes"] = 0
+                t["entry_hazard_toxic_spikes"] = 0
+                t["entry_hazard_pointed_stones"] = False
+                t["entry_hazard_sticky_web"] = False
 
             print("Food Fight!")
             print("============")

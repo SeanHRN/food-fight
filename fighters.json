@@ -287,6 +287,38 @@
     "ev_spec_def" : 0,
     "ev_speed" : 252,
     "nature" : "jolly"
+    },
+    {
+    "id"       : 9,
+    "trainer"  : "",
+    "name"    : "Captain Rumcake",
+    "types"     : ["steel","poison"],
+    "base_hp"  : 100,
+    "base_phy_att" : 130,
+    "base_phy_def" : 100,
+    "base_spec_att" : 40,
+    "base_spec_def" : 100,
+    "base_speed" : 90,
+    "ability"  : "steely spirit",
+    "move_0"   : "rum spikes",
+    "move_1"   : "intoxicut",
+    "move_2"   : "spice cannon",
+    "move_3"   : "ghost knot",
+    "weight"   : 100.0,
+    "level"    : 100,
+    "iv_hp"    : 31,
+    "iv_phy_att"  : 31,
+    "iv_phy_def"  : 31,
+    "iv_spec_att" : 31,
+    "iv_spec_def" : 31,
+    "iv_speed"    : 31,
+    "ev_hp" : 4,
+    "ev_phy_att" : 252,
+    "ev_phy_def" : 0,
+    "ev_spec_att" : 0,
+    "ev_spec_def" : 0,
+    "ev_speed" : 252,
+    "nature" : "jolly"
     }
     ]
 }
