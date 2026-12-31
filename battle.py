@@ -378,36 +378,6 @@ def reset_stat_changes(fr):
     ]:
         fr[s] = 0
 
-def store_stat_changes_OLD(fr):
-    '''
-    Returns dictionary of stat changes and substitute status
-    '''
-    changes = {}
-    for s in [
-        "stage_phy_att",
-        "stage_phy_def",
-        "stage_spec_att",
-        "stage_spec_def",
-        "stage_speed",
-        "stage_accuracy",
-        "stage_evasion"
-    ]:
-        changes[s] = fr[s]
-        changes["substituted"] = fr["substituted"]
-        changes["substituted"] = fr["substitute_hp"]
-    return changes
-
-def apply_baton_pass_OLD(fr, b):
-    fr["stage_phy_att"] = b[0]
-    fr["stage_phy_def"] = b[1]
-    fr["stage_spec_att"] = b[2]
-    fr["stage_spec_def"] = b[3]
-    fr["stage_speed"] = b[4]
-    fr["stage_accuracy"] = b[5]
-    fr["stage_evasion"] = b[6]
-    fr["substituted"] = b[7]
-    fr["substitute_hp"] = b[8]
-
 def pass_the_baton(prev_fighter, curr_fighter):
     for s in [
         "stage_phy_att",
